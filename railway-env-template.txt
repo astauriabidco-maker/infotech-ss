@@ -1,0 +1,32 @@
+# ========================================
+# VARIABLES D'ENVIRONNEMENT POUR RAILWAY
+# ========================================
+
+# Base de données PostgreSQL
+# Railway injecte automatiquement DATABASE_URL depuis le service PostgreSQL
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+
+# JWT Configuration
+# IMPORTANT: Générer un nouveau secret pour la production avec: openssl rand -base64 48
+JWT_SECRET=GENERER_VOTRE_PROPRE_SECRET_JWT_SECURISE
+JWT_EXPIRATION=86400000
+
+# Stripe Payment
+# Remplacer par vos vraies clés Stripe (test ou prod)
+STRIPE_SECRET_KEY=sk_test_VOTRE_CLE_STRIPE_SECRETE
+STRIPE_PUBLIC_KEY=pk_test_VOTRE_CLE_STRIPE_PUBLIQUE
+
+# Cloudinary
+# TODO: Remplacer par vos vraies clés Cloudinary
+CLOUDINARY_CLOUD_NAME=votre_cloud_name
+CLOUDINARY_API_KEY=votre_api_key
+CLOUDINARY_API_SECRET=votre_api_secret
+
+# Email Configuration (Gmail)
+# Remplacer par vos vraies informations
+MAIL_USERNAME=votre-email@gmail.com
+MAIL_PASSWORD=votre-app-password-gmail
+MAIL_FROM=votre-email@gmail.com
+
+# Profile Spring
+SPRING_PROFILES_ACTIVE=prod

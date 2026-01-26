@@ -101,7 +101,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // Autoriser les requêtes depuis le frontend (local + production)
-        String allowedOrigins = System.getenv().getOrDefault("CORS_ALLOWED_ORIGINS", "http://localhost:4200");
+        String allowedOrigins = System.getenv().getOrDefault("CORS_ALLOWED_ORIGINS", "http://localhost:4200,http://localhost:8080");
         configuration.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
 
         // Autoriser toutes les méthodes HTTP

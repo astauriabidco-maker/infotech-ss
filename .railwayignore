@@ -1,0 +1,29 @@
+# Railway ignore - Fichiers à ne pas uploader
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts (seront reconstruits par Railway)
+target/
+build/
+
+# Logs
+*.log
+
+# Environment (seront configurés dans Railway)
+.env
+.env.local
+.env.*.local
+
+# Git
+.git/
+.gitignore
+
+# Documentation locale
+README.md

@@ -21,10 +21,14 @@ public class Order {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "order_number", unique = true, length = 20)
+    private String orderNumber;
+
     @ManyToOne
     @JoinColumn(name = "buyer_id")
     private User buyer;
 
+    @Builder.Default
     private OffsetDateTime createdAt = OffsetDateTime.now();
 
     private BigDecimal total;
@@ -37,6 +41,12 @@ public class Order {
 
     @Column(name = "shipping_address", columnDefinition = "TEXT")
     private String shippingAddress; // JSON string de ShippingAddressDto
+
+    @Column(name = "delivery_method", length = 10)
+    private String deliveryMethod; // "home" ou "pickup"
+
+    @Column(name = "shipping_cost")
+    private BigDecimal shippingCost;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();

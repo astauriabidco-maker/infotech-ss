@@ -13,6 +13,7 @@ import com.n2s.infotech.repository.CartItemRepository;
 import com.n2s.infotech.repository.ListingRepository;
 import com.n2s.infotech.repository.OrderRepository;
 import com.n2s.infotech.repository.UserRepository;
+import com.n2s.infotech.util.OrderNumberGenerator;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -59,6 +60,8 @@ public class OrderService {
                 .status("CREATED")
                 .paymentIntentId(request.getPaymentIntentId())
                 .paymentStatus(request.getPaymentIntentId() != null ? "succeeded" : "pending")
+                .deliveryMethod(request.getDeliveryMethod())
+                .shippingCost(request.getShippingCost() != null ? BigDecimal.valueOf(request.getShippingCost()) : BigDecimal.ZERO)
                 .build();
 
         // Ajouter l'adresse de livraison si fournie
@@ -111,7 +114,18 @@ public class OrderService {
             order.setStatus("PAID");
         }
         
+        // Sauvegarder d'abord pour obtenir l'ID
         order = orderRepository.save(order);
+        
+        // Générer et assigner le numéro de commande
+        String orderNumber = OrderNumberGenerator.generate(order.getId(), order.getCreatedAt());
+        order.setOrderNumber(orderNumber);
+        
+        // Sauvegarder à nouveau avec le numéro
+        order = orderRepository.save(order);
+        
+        log.info("Commande créée - ID: {}, Numéro: {}, Buyer: {}",
+                order.getId(), order.getOrderNumber(), buyer.getEmail());
 
         // Vider le panier après la commande
         cartItemRepository.deleteByUserId(buyer.getId());
@@ -123,8 +137,7 @@ public class OrderService {
      * Récupère toutes les commandes d'un utilisateur
      */
     public List<OrderDto> getUserOrders(Long userId) {
-        return orderRepository.findAll().stream()
-                .filter(order -> order.getBuyer().getId().equals(userId))
+        return orderRepository.findByBuyerIdOrderByCreatedAtDesc(userId).stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
@@ -135,6 +148,15 @@ public class OrderService {
     public OrderDto getOrderById(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
+        return convertToDto(order);
+    }
+
+    /**
+     * Récupère une commande par son numéro
+     */
+    public OrderDto getOrderByNumber(String orderNumber) {
+        Order order = orderRepository.findByOrderNumber(orderNumber)
+                .orElseThrow(() -> new RuntimeException("Order not found with number: " + orderNumber));
         return convertToDto(order);
     }
 
@@ -152,15 +174,37 @@ public class OrderService {
     }
 
     /**
+     * Recherche les commandes d'un vendeur avec filtre optionnel
+     */
+    public List<OrderDto> getSellerOrders(Long sellerId, String search) {
+        return orderRepository.findBySellerIdAndOptionalSearch(sellerId, search).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Recherche admin avec filtres
+     */
+    public List<OrderDto> getAllOrdersWithFilters(String search, String status) {
+        return orderRepository.findWithFilters(search, status).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    /**
      * Convertit une Order en DTO
      */
     private OrderDto convertToDto(Order order) {
         return OrderDto.builder()
                 .id(order.getId())
+                .orderNumber(order.getOrderNumber())
                 .buyerId(order.getBuyer().getId())
                 .createdAt(order.getCreatedAt())
                 .total(order.getTotal())
                 .status(order.getStatus())
+                .deliveryMethod(order.getDeliveryMethod())
+                .shippingCost(order.getShippingCost())
+                .shippingAddress(order.getShippingAddress())
                 .items(order.getItems().stream().map(item ->
                         OrderDto.OrderItemDto.builder()
                                 .id(item.getId())

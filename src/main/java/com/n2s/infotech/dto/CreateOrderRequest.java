@@ -20,4 +20,8 @@ public class CreateOrderRequest {
     private String paymentIntentId;
     
     private ShippingAddressDto shippingAddress;
+    
+    private String deliveryMethod; // "home" ou "pickup"
+    
+    private Double shippingCost;
 }

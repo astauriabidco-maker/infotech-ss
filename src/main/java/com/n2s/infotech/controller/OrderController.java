@@ -45,6 +45,11 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrderById(id));
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<OrderDto> searchByOrderNumber(@RequestParam String orderNumber) {
+        return ResponseEntity.ok(orderService.getOrderByNumber(orderNumber));
+    }
+
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     public ResponseEntity<OrderDto> updateOrderStatus(

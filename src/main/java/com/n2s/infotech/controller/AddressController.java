@@ -38,6 +38,19 @@ public class AddressController {
         return ResponseEntity.ok(addressService.getUserAddresses(userId));
     }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<AddressDto>> getAddressesByUserId(
+            @PathVariable Long userId,
+            Authentication authentication
+    ) {
+        Long authenticatedUserId = getUserIdFromAuth(authentication);
+        // Vérifier que l'utilisateur ne demande que ses propres adresses
+        if (!authenticatedUserId.equals(userId)) {
+            throw new RuntimeException("You can only access your own addresses");
+        }
+        return ResponseEntity.ok(addressService.getUserAddresses(userId));
+    }
+
     @PostMapping
     public ResponseEntity<AddressDto> createAddress(
             @Valid @RequestBody AddressDto dto,

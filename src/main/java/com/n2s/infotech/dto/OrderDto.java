@@ -15,10 +15,14 @@ import java.util.List;
 @Builder
 public class OrderDto {
     private Long id;
+    private String orderNumber;
     private Long buyerId;
     private OffsetDateTime createdAt;
     private BigDecimal total;
     private String status;
+    private String deliveryMethod;
+    private BigDecimal shippingCost;
+    private String shippingAddress;
     private List<OrderItemDto> items;
 
     @Data
