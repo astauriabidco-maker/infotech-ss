@@ -55,6 +55,7 @@ public class SecurityConfig {
                                 "/api/reviews/product/**",
                                 "/api/digital-passports/product/**",
                                 "/uploads/**",
+                                "/actuator/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
